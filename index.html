@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff7eb6">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>NOA KAWAII METER</title>
+<style>
+:root{--pink:#ff7eb6;--bg:#fff7fb;--text:#4a3a42}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#fff7fb,#fff);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:min(92vw,440px);background:rgba(255,255,255,.96);border-radius:28px;padding:28px 22px;box-shadow:0 14px 40px rgba(255,126,182,.18);text-align:center}
+.badge{display:inline-block;background:#ffe3ef;padding:7px 12px;border-radius:999px;font-size:13px;margin-bottom:10px}
+h1{font-size:28px;margin:4px 0 6px;color:#ff5f9e}
+.sub{font-size:15px;margin:0 0 14px;color:#7a6570}
+#count{font-size:88px;line-height:1;font-weight:800;margin:22px 0 14px;color:#ff5f9e}
+.main{width:100%;border:none;border-radius:22px;padding:22px;font-size:28px;font-weight:800;background:var(--pink);color:white;box-shadow:0 8px 20px rgba(255,126,182,.3);cursor:pointer;touch-action:manipulation}
+.main:active{transform:scale(.98)}
+.row{display:flex;gap:10px;margin-top:12px}
+.smallbtn{flex:1;border:none;border-radius:16px;padding:13px;font-size:15px;background:#f3edf0;color:#5f4c56;cursor:pointer}
+#msg{margin:18px 0 0;font-size:15px;color:#75636c;min-height:24px}
+.note{margin-top:16px;font-size:12px;color:#a08e97}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="badge">🐶 今日の親バカ記録 💕</div>
+  <h1>NOA KAWAII METER</h1>
+  <p class="sub">「可愛い！」って言ったら、すぐ押すだけ。</p>
+  <div id="count">0</div>
+  <button class="main" id="addBtn">💖 可愛い！</button>
+  <div class="row">
+    <button class="smallbtn" id="minusBtn">−1</button>
+    <button class="smallbtn" id="resetBtn">今日をリセット</button>
+  </div>
+  <p id="msg">今日も可愛いが止まらない✨</p>
+  <p class="note">回数はこの端末に保存されます</p>
+</main>
+<script>
+const todayKey=()=>new Date().toISOString().slice(0,10);
+const key=()=>`noa-kawaii-${todayKey()}`;
+let count=Number(localStorage.getItem(key())||0);
+const countEl=document.getElementById('count');
+const msgEl=document.getElementById('msg');
+function message(c){
+ if(c>=300) return '伝説級の可愛い祭り🏆🐶💕';
+ if(c>=200) return '可愛いが本当に止まらない😂💕';
+ if(c>=100) return '100回突破！親バカ名人🏆';
+ if(c>=50) return 'ノアちゃん愛されレベルUP🐶💕';
+ if(c>=10) return 'もう10回！まだまだいける🥰';
+ return '今日も可愛いが止まらない✨';
+}
+function render(){countEl.textContent=count;msgEl.textContent=message(count);localStorage.setItem(key(),count)}
+document.getElementById('addBtn').addEventListener('click',()=>{count++;render();if(navigator.vibrate)navigator.vibrate(20)});
+document.getElementById('minusBtn').addEventListener('click',()=>{if(count>0)count--;render()});
+document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('今日の「可愛い！」を0回に戻しますか？')){count=0;render()}});
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}
+</script>
+</body>
+</html>
